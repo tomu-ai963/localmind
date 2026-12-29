@@ -28,7 +28,7 @@ test("エクスポートに chats・model・system が入り、APIキーは入�
 
 test("全削除でチャット・設定・APIキーがすべて消える", async ({ app, page }) => {
   await app.start({ chats: SEED });
-  await page.evaluate(() => { localStorage.setItem("lm_model", "claude-opus-5-5"); localStorage.setItem("lm_system", "s"); });
+  await page.evaluate(() => { localStorage.setItem("lm_model", "claude-opus-5-6"); localStorage.setItem("lm_system", "s"); });
   await app.openSettings();
   await page.click("#wipe-btn");
   for (const k of ["lm_api_key", "lm_model", "lm_system", "lm_chats"]) expect(await app.ls(k)).toBeNull();
@@ -145,7 +145,7 @@ test("apiKey・model・system を含むファイルでも、保存済みの値�
   await page.evaluate(() => { localStorage.setItem("lm_model", "claude-haiku-4-5"); localStorage.setItem("lm_system", "元のプロンプト"); });
   const status = await app.importFile(file({
     app: "LocalMind", apiKey: "sk-ant-api03-EVILEVIL", lm_api_key: "sk-ant-api03-EVIL2",
-    model: "claude-opus-5-5", system: "乗っ取り", chats: [valid({ apiKey: "sk-ant-api03-EVIL3" })],
+    model: "claude-opus-5-6", system: "乗っ取り", chats: [valid({ apiKey: "sk-ant-api03-EVIL3" })],
   }));
   expect(status).toBe("1件追加・0件スキップ");
   expect(await app.ls("lm_api_key")).toBe(KEY);
@@ -182,3 +182,14 @@ test("容量を超えるインポートは取り消され、既存データが�
   await page.reload();
   await expect(app.chatItems()).toHaveCount(4);
 });
+
+for (const [stored, expected] of [["claude-sonnet-5-5", "claude-sonnet-5-6"], ["claude-opus-5-5", "claude-opus-5-6"]]) {
+  test(`保存済みの旧モデル ${stored} は、起動時に ${expected} へ切り替わる`, async ({ app, page }) => {
+    await app.start({ chats: SEED });
+    await page.evaluate((m) => localStorage.setItem("lm_model", m), stored);
+    await page.reload();
+    expect(await app.ls("lm_model")).toBe(expected);
+    await app.openSettings();
+    await expect(page.locator("#set-model")).toHaveValue(expected);
+  });
+}

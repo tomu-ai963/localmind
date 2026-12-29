@@ -13,12 +13,12 @@ const KEYS = {
   system: "lm_system",
   chats:  "lm_chats",
 };
-const DEFAULT_MODEL = "claude-sonnet-5-5";
+const DEFAULT_MODEL = "claude-sonnet-5-6";
 /* output_config.effort を固定で送るモデル（コスト・速度優先）。
    Haiku 4.5 は effort 非対応のため含めない。 */
 const MODEL_EFFORT = {
-  "claude-sonnet-5-5": "low",
-  "claude-opus-5-5":   "low",
+  "claude-sonnet-5-6": "low",
+  "claude-opus-5-6":   "low",
 };
 const API_URL = "https://api.anthropic.com/v1/messages";
 const MAX_TOKENS = 8192;
@@ -809,9 +809,11 @@ inputEl.addEventListener("keydown", (e) => {
    ========================================================================= */
 /* 旧モデルIDが localStorage に残っている場合、新IDへ書き換える */
 const MODEL_MIGRATIONS = {
-  "claude-sonnet-4-6": "claude-sonnet-5-5",
-  "claude-sonnet-5":   "claude-sonnet-5-5",
-  "claude-opus-4-8":   "claude-opus-5-5",
+  "claude-sonnet-4-6": "claude-sonnet-5-6",
+  "claude-sonnet-5":   "claude-sonnet-5-6",
+  "claude-sonnet-5-5": "claude-sonnet-5-6",
+  "claude-opus-4-8":   "claude-opus-5-6",
+  "claude-opus-5-5":   "claude-opus-5-6",
 };
 function migrateModelSetting() {
   const stored = localStorage.getItem(KEYS.model);
